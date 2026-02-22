@@ -34,15 +34,24 @@ Organizations often have dedicated PTU deployments in a central AI Foundry works
 │   Foundry B     │     │      APIM       │     │   Foundry A     │
 │  (Consumer)     │────▶│  (API Gateway)  │────▶│  (PTU Models)   │
 │                 │     │                 │     │                 │
-│  Agent Service  │     │  - API Keys     │     │  - gpt-5-mini   │
-│  Model Gateway  │     │  - LLM Logging  │     │  - o4-mini      │
-│  Connection     │     │  - Monitoring   │     │                 │
+│  Agent Service  │     │  - API Keys     │     │  pretend-ptu-   │
+│  Model Gateway  │     │  - LLM Logging  │     │  gpt5mini       │
+│  Connection     │     │  - Managed ID   │     │  pretend-ptu-   │
+│                 │     │  - Monitoring   │     │  o4mini         │
 └─────────────────┘     └─────────────────┘     └─────────────────┘
-                              │
-                    ┌─────────┴─────────┐
-                    │  Log Analytics    │
-                    │  (LLM Logs)       │
-                    └───────────────────┘
+        │                       │
+        │               ┌───────┴───────┐
+  [API Key]             │ Log Analytics │
+        │               │  (LLM Logs)   │
+        │               └───────────────┘
+        │                       │
+        └───── Same Tenant ─────┘
+              (Same or Different Subscription)
+```
+
+**Authentication Flow:**
+```
+Foundry B Agent → [API Key] → APIM → [Managed Identity] → Foundry A
 ```
 
 ### BYO Gateway Features Used
@@ -61,11 +70,26 @@ This lab demonstrates the following BYO Gateway preview features:
 
 | Feature | Description |
 |---------|-------------|
-| **Cross-Workspace Model Sharing** | Foundry B accesses Foundry A's PTU models without direct RBAC |
-| **API Key Authentication** | Simple access control via APIM subscriptions |
+| **Cross-Workspace Model Sharing** | Foundry B accesses Foundry A's pretend PTU models without direct RBAC |
+| **Managed Identity Auth (APIM→Foundry A)** | APIM uses system-assigned MI to authenticate to Foundry A |
+| **API Key Auth (Foundry B→APIM)** | Simple access control via APIM subscriptions |
 | **Static Model Discovery** | Model metadata exposed via Model Gateway Connection |
 | **Built-in LLM Logging** | Token usage and request tracking via Azure Monitor |
 | **Same-Tenant Deployment** | All resources in UK South for low latency |
+
+### Subscription & Tenant Support
+
+| Configuration | Support |
+|--------------|---------|
+| **Same Tenant** | ✅ Required - Foundry A and B must be in the same Microsoft Entra tenant |
+| **Same Subscription** | ✅ Supported - Default configuration |
+| **Cross-Subscription** | ✅ Supported - Deploy separately per subscription |
+
+> **Cross-Subscription Setup**: To deploy across subscriptions:
+> 1. Deploy Foundry A + APIM to Subscription A
+> 2. Grant APIM's managed identity `Cognitive Services User` role on Foundry A
+> 3. Deploy Foundry B to Subscription B  
+> 4. Create the Model Gateway Connection pointing to APIM in Subscription A
 
 ### Prerequisites
 
