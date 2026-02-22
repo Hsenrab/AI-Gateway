@@ -1,0 +1,29 @@
+<policies>
+    <inbound>
+        <base />
+        <!-- Authenticate to Foundry A's AI Services using APIM's managed identity -->
+        <authentication-managed-identity resource="https://cognitiveservices.azure.com" output-token-variable-name="managed-id-access-token" ignore-error="false" />
+        <set-header name="Authorization" exists-action="override">
+            <value>@("Bearer " + (string)context.Variables["managed-id-access-token"])</value>
+        </set-header>
+        <!-- Route to Foundry A (PTU models backend) -->
+        <set-backend-service backend-id="{backend-id}" />
+        <!-- Emit token metrics for usage tracking across Foundry workspaces -->
+        <azure-openai-emit-token-metric namespace="foundry-to-foundry">
+            <dimension name="Subscription ID" value="@(context.Subscription.Id)" />
+            <dimension name="Client IP" value="@(context.Request.IpAddress)" />
+            <dimension name="API ID" value="@(context.Api.Id)" />
+            <dimension name="Consumer" value="@(context.Subscription.Name ?? "unknown")" />
+            <dimension name="Model" value="@(context.Request.MatchedParameters.GetValueOrDefault("deployment-id", "unknown"))" />
+        </azure-openai-emit-token-metric>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>
