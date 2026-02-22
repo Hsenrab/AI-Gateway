@@ -49,9 +49,9 @@ Organizations often have dedicated PTU deployments in a central AI Foundry works
               (Same or Different Subscription)
 ```
 
-**Authentication Flow:**
+**Authentication Flow (API Keys Throughout):**
 ```
-Foundry B Agent → [API Key] → APIM → [Managed Identity] → Foundry A
+Foundry B Agent → [APIM Subscription Key] → APIM → [API Key] → Foundry A
 ```
 
 ### BYO Gateway Features Used
@@ -71,8 +71,8 @@ This lab demonstrates the following BYO Gateway preview features:
 | Feature | Description |
 |---------|-------------|
 | **Cross-Workspace Model Sharing** | Foundry B accesses Foundry A's pretend PTU models without direct RBAC |
-| **Managed Identity Auth (APIM→Foundry A)** | APIM uses system-assigned MI to authenticate to Foundry A |
-| **API Key Auth (Foundry B→APIM)** | Simple access control via APIM subscriptions |
+| **API Key Auth Throughout** | Consistent API key auth for both hops (Foundry B→APIM and APIM→Foundry A) |
+| **APIM Subscription Keys** | Foundry B uses subscription key to access APIM |
 | **Static Model Discovery** | Model metadata exposed via Model Gateway Connection |
 | **Built-in LLM Logging** | Token usage and request tracking via Azure Monitor |
 | **Same-Tenant Deployment** | All resources in UK South for low latency |
@@ -87,7 +87,7 @@ This lab demonstrates the following BYO Gateway preview features:
 
 > **Cross-Subscription Setup**: To deploy across subscriptions:
 > 1. Deploy Foundry A + APIM to Subscription A
-> 2. Grant APIM's managed identity `Cognitive Services User` role on Foundry A
+> 2. Store Foundry A's API key as an APIM named value
 > 3. Deploy Foundry B to Subscription B  
 > 4. Create the Model Gateway Connection pointing to APIM in Subscription A
 

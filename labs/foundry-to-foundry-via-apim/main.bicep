@@ -105,14 +105,40 @@ module inferenceAPIModule '../../modules/apim/v3/inference-api.bicep' = {
   }
 }
 
-// 6. Reference Foundry B (the consumer workspace) for Model Gateway Connection
+// 6. Reference Foundry A (PTU models) for API key retrieval
+resource foundryA 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' existing = {
+  name: '${aiServicesConfig[0].name}-${resourceSuffix}'
+  scope: resourceGroup()
+  dependsOn: [foundryModule]
+}
+
+// 7. Reference Foundry B (the consumer workspace) for Model Gateway Connection
 resource foundryB 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' existing = {
   name: '${aiServicesConfig[1].name}-${resourceSuffix}'
   scope: resourceGroup()
   dependsOn: [foundryModule]
 }
 
-// 7. Model Gateway Connection - Connect Foundry B to APIM for accessing Foundry A's PTU models
+// 8. Reference APIM for adding named value
+resource apimService 'Microsoft.ApiManagement/service@2024-06-01-preview' existing = {
+  name: 'apim-${resourceSuffix}'
+  dependsOn: [apimModule]
+}
+
+// 9. APIM Named Value - Store Foundry A's API key for backend auth
+// This enables API key auth throughout (no managed identity for APIM → Foundry A)
+resource foundryAKeyNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-06-01-preview' = {
+  parent: apimService
+  name: 'foundry-a-api-key'
+  properties: {
+    displayName: 'foundry-a-api-key'
+    value: foundryA.listKeys().key1
+    secret: true
+    tags: ['foundry', 'api-key']
+  }
+}
+
+// 10. Model Gateway Connection - Connect Foundry B to APIM for accessing Foundry A's PTU models
 // Using the BYO Gateway preview feature with category "ApiManagement"
 // Reference: https://learn.microsoft.com/azure/ai-foundry/agents/how-to/ai-gateway
 resource modelGatewayConnection 'Microsoft.CognitiveServices/accounts/connections@2025-04-01-preview' = {
