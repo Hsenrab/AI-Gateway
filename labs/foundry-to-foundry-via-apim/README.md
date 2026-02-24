@@ -5,6 +5,7 @@ categories: ["Model Integration", "AI Agents & MCP"]
 services: ["Azure AI Foundry", "Azure API Management", "Azure OpenAI"]
 shortDescription: "Expose PTU models from one Foundry workspace via APIM for consumption by another Foundry workspace using BYO Gateway"
 detailedDescription: "This lab demonstrates the BYO (Bring Your Own) Gateway preview feature to expose PTU models deployed in one Azure AI Foundry workspace (Foundry A) via Azure API Management, and consume them from another Foundry workspace (Foundry B) using a Model Gateway Connection with category ApiManagement. Includes API key authentication, static model discovery, and built-in LLM logging."
+tags: ["BYO Gateway", "PTU", "Model Gateway Connection"]
 authors: ["Azure-Samples"]
 ---
 
@@ -14,7 +15,7 @@ authors: ["Azure-Samples"]
 
 [![flow](../../images/foundry-to-foundry-via-apim.gif)](foundry-to-foundry-via-apim.ipynb)
 
-This lab demonstrates the **BYO (Bring Your Own) Gateway** preview feature to expose (pretend) **PTU (Provisioned Throughput Units)** models deployed in one Azure AI Foundry workspace (**Foundry A**) via Azure API Management (APIM), and consume them from another Foundry workspace (**Foundry B**) using a **Model Gateway Connection**.
+This lab demonstrates the **BYO (Bring Your Own) Gateway** preview feature to expose models deployed in one Azure AI Foundry workspace (**Foundry A**) via Azure API Management (APIM), and consume them from another Foundry workspace (**Foundry B**) using a **Model Gateway Connection**. This pattern simulates how organizations share PTU (Provisioned Throughput Units) models across workspaces.
 
 > **Note**: This lab uses the [BYO AI Gateway preview feature](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/ai-gateway) with `category: "ApiManagement"` connections.
 
@@ -34,10 +35,10 @@ Organizations often have dedicated PTU deployments in a central AI Foundry works
 │   Foundry B     │     │      APIM       │     │   Foundry A     │
 │  (Consumer)     │────▶│  (API Gateway)  │────▶│  (PTU Models)   │
 │                 │     │                 │     │                 │
-│  Agent Service  │     │  - API Keys     │     │  pretend-ptu-   │
-│  Model Gateway  │     │  - LLM Logging  │     │  gpt5mini       │
-│  Connection     │     │  - Managed ID   │     │  pretend-ptu-   │
-│                 │     │  - Monitoring   │     │  o4mini         │
+│  Agent Service  │     │  - API Keys     │     │  gpt-5-mini     │
+│  Model Gateway  │     │  - LLM Logging  │     │                 │
+│  Connection     │     │  - Named Values │     │                 │
+│                 │     │  - Monitoring   │     │                 │
 └─────────────────┘     └─────────────────┘     └─────────────────┘
         │                       │
         │               ┌───────┴───────┐
@@ -70,7 +71,7 @@ This lab demonstrates the following BYO Gateway preview features:
 
 | Feature | Description |
 |---------|-------------|
-| **Cross-Workspace Model Sharing** | Foundry B accesses Foundry A's pretend PTU models without direct RBAC |
+| **Cross-Workspace Model Sharing** | Foundry B accesses Foundry A's models without direct RBAC |
 | **API Key Auth Throughout** | Consistent API key auth for both hops (Foundry B→APIM and APIM→Foundry A) |
 | **APIM Subscription Keys** | Foundry B uses subscription key to access APIM |
 | **Static Model Discovery** | Model metadata exposed via Model Gateway Connection |

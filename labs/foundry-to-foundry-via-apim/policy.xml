@@ -1,10 +1,11 @@
 <policies>
     <inbound>
         <base />
-        <!-- Authenticate to Foundry A using API key (stored as named value) -->
-        <!-- This enables API key auth throughout the flow: Foundry B → APIM → Foundry A -->
-        <set-header name="api-key" exists-action="override">
-            <value>{{foundry-a-api-key}}</value>
+        <!-- Authenticate to Foundry A using APIM's managed identity -->
+        <!-- Required when tenant policy enforces disableLocalAuth: true -->
+        <authentication-managed-identity resource="https://cognitiveservices.azure.com" output-token-variable-name="managed-id-access-token" ignore-error="false" />
+        <set-header name="Authorization" exists-action="override">
+            <value>@("Bearer " + (string)context.Variables["managed-id-access-token"])</value>
         </set-header>
         <!-- Route to Foundry A (PTU models backend) -->
         <set-backend-service backend-id="{backend-id}" />
