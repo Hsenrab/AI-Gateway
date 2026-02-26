@@ -23,11 +23,15 @@ param inferenceAPIType string = 'PassThrough'
 @description('Name of the AI Foundry project')
 param foundryProjectName string = 'default'
 
+@description('Use API key authentication for APIM → Foundry A backend (false = use managed identity)')
+param useApiKeyForBackend bool = false
+
 // ------------------
 //    VARIABLES
 // ------------------
 
 var resourceSuffix = uniqueString(subscription().id, resourceGroup().id)
+var apimServiceName = 'apim-${resourceSuffix}'
 
 // Model Gateway models array with PTU metadata for static discovery
 // This includes pretend PTU deployment information
@@ -97,12 +101,38 @@ resource foundryB 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' exis
   dependsOn: [foundryModule]
 }
 
+// 5b. Reference Foundry A for API key retrieval (when using API key auth)
+resource foundryA 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' existing = {
+  name: '${aiServicesConfig[0].name}-${resourceSuffix}'
+  scope: resourceGroup()
+  dependsOn: [foundryModule]
+}
+
+// 5c. Reference existing APIM for named value creation
+resource apimService 'Microsoft.ApiManagement/service@2024-06-01-preview' existing = {
+  name: apimServiceName
+  dependsOn: [apimModule]
+}
+
+// 5d. Named value for Foundry A API key (only when using API key auth)
+resource foundryAApiKeyNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-06-01-preview' = if (useApiKeyForBackend) {
+  parent: apimService
+  name: 'foundry-a-api-key'
+  properties: {
+    displayName: 'foundry-a-api-key'
+    value: foundryA.listKeys().key1
+    secret: true
+  }
+}
+
 // 6. APIM Inference API - Import Foundry A's API with LLM logging enabled
-// Uses managed identity for APIM → Foundry A authentication (required when tenant enforces disableLocalAuth)
+// Auth method depends on useApiKeyForBackend parameter:
+// - false (default): Uses managed identity (required when tenant enforces disableLocalAuth)
+// - true: Uses API key from named value
 module inferenceAPIModule '../../modules/apim/v3/inference-api.bicep' = {
   name: 'inferenceAPIModule'
   params: {
-    policyXml: loadTextContent('policy.xml')
+    policyXml: useApiKeyForBackend ? loadTextContent('policy-apikey.xml') : loadTextContent('policy.xml')
     apimLoggerId: apimModule.outputs.loggerId
     appInsightsId: appInsightsModule.outputs.id
     appInsightsInstrumentationKey: appInsightsModule.outputs.instrumentationKey
@@ -111,6 +141,7 @@ module inferenceAPIModule '../../modules/apim/v3/inference-api.bicep' = {
     inferenceAPIType: inferenceAPIType
     inferenceAPIPath: inferenceAPIPath
   }
+  dependsOn: useApiKeyForBackend ? [foundryAApiKeyNamedValue] : []
 }
 
 // 7. Model Gateway Connection - Connect Foundry B to APIM for accessing Foundry A's PTU models

@@ -78,6 +78,10 @@ This lab demonstrates the following BYO Gateway preview features:
 | **Built-in LLM Logging** | Token usage and request tracking via Azure Monitor |
 | **Same-Tenant Deployment** | All resources in UK South for low latency |
 
+### Known Limitations
+
+> ⚠️ **Model Gateway Connection Limitations**: Currently, only **Agents via the Azure AI Projects SDK** work with the Model Gateway Connection. Other features such as **Evaluations** (OpenAI Evals API) do not work through the Model Gateway Connection and will return 500 errors. This is a limitation of the BYO Gateway preview feature.
+
 ### Subscription & Tenant Support
 
 | Configuration | Support |
