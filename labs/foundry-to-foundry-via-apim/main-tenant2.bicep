@@ -92,15 +92,16 @@ resource foundryBProject 'Microsoft.CognitiveServices/accounts/projects@2025-04-
 }
 
 // 3. Model Gateway Connection - Cross-tenant connection to APIM in Tenant 1
-// Using the BYO Gateway preview feature with category "ApiManagement"
+// Using ModelGateway category (not ApiManagement) because APIM uses a custom domain.
+// The ApiManagement category does not support custom domain names on APIM.
 resource modelGatewayConnection 'Microsoft.CognitiveServices/accounts/connections@2025-04-01-preview' = {
   parent: foundryB
   name: modelGatewayConnectionName
   properties: {
     authType: 'ApiKey'
-    // ApiManagement category provides intelligent defaults for cross-tenant APIM
-    category: 'ApiManagement'
-    // Target URL points to APIM gateway in Tenant 1
+    // ModelGateway category for custom domain APIM endpoints
+    category: 'ModelGateway'
+    // Target URL points to APIM gateway in Tenant 1 (custom domain)
     target: apimGatewayTargetUrl
     // Share with all projects in this Foundry workspace
     isSharedToAll: true
